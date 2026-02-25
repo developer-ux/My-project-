@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>PAK vs ENG Live</title>
+</head>
+<body style="background:#002244;color:white;text-align:center;font-family:Arial">
+
+<h1>Pakistan 🇵🇰 vs England 🏴</h1>
+
+<div id="pakScore">PAK: --/-- (-- ov)</div>
+<div id="engScore">ENG: --/-- (-- ov)</div>
+<div id="status">Loading...</div>
+
+<script>
+
+async function fetchLiveScore() {
+
+    try {
+        const response = await fetch("/api/live-score");
+        const data = await response.json();
+
+        if(!data.success) {
+            document.getElementById("status").innerText = data.message;
+            return;
+        }
+
+        const match = data.match;
+
+        document.getElementById("status").innerText = match.status;
+
+        if(match.score && match.score.length > 0) {
+
+            document.getElementById("pakScore").innerText =
+                "PAK: " + match.score[0].r + "/" +
+                match.score[0].w + " (" +
+                match.score[0].o + " ov)";
+
+            if(match.score.length > 1) {
+                document.getElementById("engScore").innerText =
+                    "ENG: " + match.score[1].r + "/" +
+                    match.score[1].w + " (" +
+                    match.score[1].o + " ov)";
+            }
+        }
+
+    } catch (error) {
+        document.getElementById("status").innerText = "Error loading data";
+    }
+}
+
+fetchLiveScore();
+setInterval(fetchLiveScore, 10000);
+
+</script>
+
+</body>
+</html>
